@@ -6,6 +6,9 @@ import '../state/app_state.dart';
 import '../widgets/nezak_logo.dart';
 import '../widgets/vendor_card.dart';
 import 'cart_screen.dart';
+import 'parcel_delivery_screen.dart';
+import 'reels_screen.dart';
+import 'transport_screen.dart';
 import 'vendor_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -142,61 +145,15 @@ class HomeScreen extends StatelessWidget {
       return;
     }
 
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: service.backgroundColor,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(service.icon, size: 34, color: service.accentColor),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'خدمة ${service.title}',
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              service.subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('تم إرسال طلب ${service.title}، سيتواصل معك أقرب مندوب.'),
-                      backgroundColor: AppColors.primaryDark,
-                    ),
-                  );
-                },
-                child: Text('اطلب ${service.title} الآن'),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final Widget screen = switch (service.id) {
+      'reels' => const ReelsScreen(),
+      'transport' => const TransportScreen(),
+      'parcels' => const ParcelDeliveryScreen(isParcelMode: true),
+      _ => const ParcelDeliveryScreen(isParcelMode: false),
+    };
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => screen),
     );
   }
 }

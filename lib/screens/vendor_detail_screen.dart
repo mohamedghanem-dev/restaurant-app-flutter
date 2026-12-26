@@ -162,7 +162,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (context, index) {
                         final cat = categories[index];
                         final selected = cat == _selectedCategory;
@@ -208,13 +208,16 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                     .where((c) => c.menuItem.id == item.id)
                     .fold<int>(0, (sum, c) => sum + c.quantity);
 
-                return Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
+                return InkWell(
+                  onTap: () => _showItemSheet(context, state, item),
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.cardBorder),
+                    ),
                   child: Row(
                     children: [
                       ClipRRect(
@@ -352,6 +355,7 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
                       ),
                     ],
                   ),
+                  ),
                 );
               },
             ),
@@ -400,6 +404,191 @@ class _VendorDetailScreenState extends State<VendorDetailScreen> {
               ),
             )
           : null,
+    );
+  }
+
+  void _showItemSheet(BuildContext context, AppState state, MenuItem item) {
+    int qty = 1;
+    String selectedSize = 'وسط';
+    final Set<String> extras = {};
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final extraPrice = (selectedSize == 'كبير' ? 6.0 : 0.0) +
+              (extras.length * 3.0);
+          final unitPrice = item.price + extraPrice;
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 42,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBorder,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    item.imageAsset,
+                    height: 160,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${item.calories} سعرة',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.description,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'الحجم',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: ['وسط', 'كبير (+٦ د.ل)'].map((label) {
+                    final value = label.startsWith('كبير') ? 'كبير' : 'وسط';
+                    final selected = selectedSize == value;
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ChoiceChip(
+                        label: Text(label),
+                        selected: selected,
+                        selectedColor: AppColors.primary,
+                        labelStyle: TextStyle(
+                          color:
+                              selected ? Colors.white : AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        onSelected: (_) =>
+                            setModalState(() => selectedSize = value),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'إضافات (+٣ د.ل لكل إضافة)',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children: ['جبنة إضافية', 'صوص خاص', 'بطاطس مقرمشة']
+                      .map((extra) {
+                    final selected = extras.contains(extra);
+                    return FilterChip(
+                      label: Text(extra),
+                      selected: selected,
+                      selectedColor: AppColors.primarySoft,
+                      checkmarkColor: AppColors.primary,
+                      onSelected: (val) {
+                        setModalState(() {
+                          if (val) {
+                            extras.add(extra);
+                          } else {
+                            extras.remove(extra);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            onPressed: qty > 1
+                                ? () => setModalState(() => qty--)
+                                : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
+                          Text(
+                            '$qty',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => setModalState(() => qty++),
+                            icon: const Icon(Icons.add_rounded),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          state.addToCart(item, widget.vendor, quantity: qty);
+                          Navigator.of(ctx).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('تمت إضافة $qty× ${item.name} إلى السلة'),
+                              backgroundColor: AppColors.primaryDark,
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'إضافة للسلة • ${(unitPrice * qty).toStringAsFixed(1)} د.ل',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

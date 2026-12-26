@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restaurant_app_flutter/data/mock_data.dart';
 import 'package:restaurant_app_flutter/main.dart';
@@ -61,6 +62,28 @@ void main() {
       await tester.tap(find.text('حسابي'));
       await tester.pumpAndSettle();
       expect(find.text('رصيد المحفظة'), findsOneWidget);
+    });
+
+    testWidgets('opens Transport and Parcels screens from services grid', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const NezakRestaurantApp());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('النقل'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('النقل'));
+      await tester.pumpAndSettle();
+      expect(find.text('نقل النيزك'), findsOneWidget);
+
+      Navigator.of(tester.element(find.text('نقل النيزك'))).pop();
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('الأمانات'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('الأمانات'));
+      await tester.pumpAndSettle();
+      expect(find.text('خدمة الأمانات والطرود'), findsWidgets);
     });
   });
 }

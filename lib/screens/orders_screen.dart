@@ -96,6 +96,8 @@ class OrdersScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
+                    _OrderProgressTracker(status: order.status),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         const Icon(
@@ -172,6 +174,78 @@ class _StatusBadge extends StatelessWidget {
           fontWeight: FontWeight.w800,
         ),
       ),
+    );
+  }
+}
+
+class _OrderProgressTracker extends StatelessWidget {
+  const _OrderProgressTracker({required this.status});
+
+  final OrderStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentStep = switch (status) {
+      OrderStatus.received => 0,
+      OrderStatus.preparing => 1,
+      OrderStatus.onTheWay => 2,
+      OrderStatus.delivered => 3,
+    };
+
+    const labels = ['استلام', 'تحضير', 'في الطريق', 'وصل'];
+
+    return Row(
+      children: List.generate(labels.length, (i) {
+        final active = i <= currentStep;
+        return Expanded(
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      color: i == 0
+                          ? Colors.transparent
+                          : (active ? AppColors.primary : AppColors.cardBorder),
+                    ),
+                  ),
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: active ? AppColors.primary : AppColors.cardBorder,
+                      shape: BoxShape.circle,
+                    ),
+                    child: active
+                        ? const Icon(Icons.check, size: 10, color: Colors.white)
+                        : null,
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      color: i == labels.length - 1
+                          ? Colors.transparent
+                          : (i < currentStep
+                              ? AppColors.primary
+                              : AppColors.cardBorder),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                labels[i],
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w500,
+                  color: active ? AppColors.primaryDark : AppColors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 }
